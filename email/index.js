@@ -5,7 +5,7 @@
 
 const { z } = require('zod');
 const cloudClient = require('./imap-client');
-const smtpClient = require('./smtp-client');
+const outboundClient = require('./outbound');
 const localClient = require('./local-client');
 const { isLocalMode } = require('../mode');
 const { formatSuccess, formatError, withErrorHandler } = require('../utils/error-handler');
@@ -200,7 +200,7 @@ async function handleSendEmail(args) {
   if (args.attachments?.length) message.attachments = attachments.decodeAttachments(args.attachments);
   const result = local && message.attachments
     ? await localClient.composeLocal(message, false)
-    : await (local ? localClient : smtpClient).sendEmail(message);
+    : await (local ? localClient : outboundClient).sendEmail(message);
 
   if (!result.success) return formatError(new Error('Failed to send email'));
 

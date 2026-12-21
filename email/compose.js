@@ -52,7 +52,7 @@ async function replyEmail({ uid, folder = 'inbox', account, body, replyAll = fal
     const history = mail.references || mail.inReplyTo || [];
     const references = [...new Set([history].flat().concat(mail.messageId))];
     const quote = (mail.text || '').replace(/\r\n?/g, '\n').replace(/^/gm, '> ');
-    result = await smtp.sendEmail({
+    result = await require('./outbound').sendEmail({
       ...replyRecipients(mail, replyAll),
       subject: /^\s*re\s*:/i.test(subject) ? subject : 'Re: ' + subject,
       body: mail.text ? body + '\n\n' + quote : body,
