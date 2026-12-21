@@ -84,4 +84,5 @@ Known limits of the Nylas sender: it rejects attachments and threaded replies (`
   ```
 
 - After a deploy that changes the tool list, open Cloudflare Zero Trust > Access controls > MCP Portals > MCP servers > `icloud-mcp` > **Sync capabilities**. Then open the portal `icloud-mcp-portal` > Servers > **Manage tools** and authorize the new tools you want. The portal keeps the old tool list until you sync.
+- Portal tool policy: the host runs CLOUD mode on Linux, so authorize only tools that work in CLOUD. Keep these off: `set-mode`, `list-contact-accounts`, `list-contact-groups`, all Reminders, Notes, Messages and Safari tools, and any Drive tool. Authorize every other tool.
 - Get the owner's approval before you change the host, restart the service, or push to `origin`.
