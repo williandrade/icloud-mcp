@@ -65,8 +65,23 @@ Known limits of the Nylas sender: it rejects attachments and threaded replies (`
 
 ## Deployment
 
-- Host: `root@170.64.146.49`, systemd unit `icloud-mcp.service`, code in `/home/icloud-mcp/app/src`, exposed through Cloudflare Tunnel.
+- Host: `root@170.64.146.49`, systemd unit `icloud-mcp.service`, code in `/home/icloud-mcp/app/src` (a clone of `custom`, owned by root, read-only).
+- The service listens on the private address `http://10.126.0.2:8787/mcp`. Cloudflare Tunnel `icloud-mcp` routes the private CIDR `10.126.0.2/32`. It has no public hostname.
+- Public endpoint: the Cloudflare MCP Server Portal `https://icloud-mcp.williandrade.me/mcp`, protected by Cloudflare Access (managed OAuth, policy "Allow William only").
+- `mcp-stdio` allows 4 sessions, with an idle TTL of 300 seconds. Close test sessions with `DELETE /mcp`, or new sessions get `503 session limit reached`.
 - Configuration and credentials stay on the host: `/home/icloud-mcp/config/icloud.env` and the unit drop-in `20-nylas-send.conf`. Never commit credentials, grant IDs or API keys. This fork is public.
 - Do not set `READ_ONLY=true`. It hides the tools that move, delete or send mail.
 - Upstream 3.x requires Node.js 24 or later.
+- Deploy:
+
+  ```sh
+  cd /home/icloud-mcp/app/src
+  chmod -R u+w .
+  git pull --ff-only origin custom        # after a rebase: git fetch origin && git reset --hard origin/custom
+  COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm@10 install --frozen-lockfile --prod
+  chmod -R a-w,a+rX .
+  systemctl restart icloud-mcp
+  ```
+
+- After a deploy that changes the tool list, open Cloudflare Zero Trust > Access controls > MCP Portals > MCP servers > `icloud-mcp` > **Sync capabilities**. Then open the portal `icloud-mcp-portal` > Servers > **Manage tools** and authorize the new tools you want. The portal keeps the old tool list until you sync.
 - Get the owner's approval before you change the host, restart the service, or push to `origin`.
